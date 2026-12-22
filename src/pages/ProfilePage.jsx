@@ -2,12 +2,11 @@ import { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { useAuth } from "../context/AuthContext";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { SERVICES } from "../data/services";
 import ServiceDetailPage from "./ServiceDetailPage";
 import MembershipModal from "../components/MembershipModal";
-
-const WHATSAPP = "6285138798883";
+import { openWhatsAppChat } from "../config";
 
 function StatusBadge({ status, t }) {
   const map = {
@@ -21,13 +20,13 @@ function StatusBadge({ status, t }) {
       color: s.color, fontSize: 12,
       background: s.color + "18", border: `1px solid ${s.color}40`,
       borderRadius: 20, padding: "3px 10px",
-      fontFamily: "'Courier New',monospace",
+      fontFamily: SITE_FONT,
     }}>{s.label}</span>
   );
 }
 
 function OrderCard({ order, t }) {
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   return (
     <div style={{
       background: t.cardBg, border: `1px solid ${t.border}`,
@@ -76,7 +75,7 @@ function OrderCard({ order, t }) {
 export default function ProfilePage({ pendingService, clearPendingService, onBack }) {
   const { user, profile, logout } = useAuth();
   const { t, dark, toggle } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
 
   const [tab, setTab] = useState("overview");
   const [orders, setOrders] = useState([]);
@@ -216,7 +215,7 @@ export default function ProfilePage({ pendingService, clearPendingService, onBac
               padding: "8px 18px", border: "none", borderRadius: 8,
               background: tab === tb.id ? t.accent : "transparent",
               color: tab === tb.id ? "#fff" : t.textMuted,
-              fontWeight: tab === tb.id ? 900 : 400,
+              fontWeight: tab === tb.id ? 900 : 600,
               fontSize: 13, fontFamily: C, cursor: "pointer", transition: "all 0.2s",
             }}>{tb.label}</button>
           ))}
@@ -229,7 +228,7 @@ export default function ProfilePage({ pendingService, clearPendingService, onBac
               {[
                 { icon: "🛡️", title: "Browse Services", desc: "10 services available", action: () => setTab("services") },
                 { icon: "📋", title: "My Orders", desc: `${orders.length} order${orders.length !== 1 ? "s" : ""} total`, action: () => setTab("orders") },
-                { icon: "💬", title: "WhatsApp Support", desc: "Instant team help", action: () => window.open(`https://wa.me/${WHATSAPP}?text=Hi, I need help.`, "_blank") },
+                { icon: "💬", title: "WhatsApp Support", desc: "Instant team help", action: () => openWhatsAppChat("Hi, I need help.") },
                 { icon: "⚙️", title: "Account Settings", desc: "Profile & preferences", action: () => setTab("account") },
               ].map(item => (
                 <button key={item.title} onClick={item.action} style={{

@@ -2,10 +2,12 @@ import { createContext, useContext, useState, useEffect } from "react";
 
 const ThemeContext = createContext();
 
+export const SITE_FONT = "'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
+
 export function ThemeProvider({ children }) {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem("hs_theme");
-    return saved ? saved === "dark" : true; // default dark
+    return saved ? saved === "dark" : false; // default light
   });
 
   useEffect(() => {
@@ -25,8 +27,8 @@ export function ThemeProvider({ children }) {
     border: "rgba(0,255,204,0.15)",
     borderHover: "rgba(0,255,204,0.45)",
     text: "#fff",
-    textSub: "#888",
-    textMuted: "#444",
+    textSub: "#b8c7c2",
+    textMuted: "#8fa69e",
     accent: "#00ffcc",
     accentDim: "rgba(0,255,204,0.12)",
     accentGlow: "rgba(0,255,204,0.3)",
@@ -48,8 +50,8 @@ export function ThemeProvider({ children }) {
     border: "rgba(0,150,110,0.2)",
     borderHover: "rgba(0,150,110,0.5)",
     text: "#0a1f18",
-    textSub: "#4a6b5e",
-    textMuted: "#9ab5ac",
+    textSub: "#264237",
+    textMuted: "#456358",
     accent: "#007a5e",
     accentDim: "rgba(0,120,90,0.1)",
     accentGlow: "rgba(0,120,90,0.25)",

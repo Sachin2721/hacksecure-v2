@@ -8,12 +8,13 @@ import AuthPage from "./pages/AuthPage";
 import ProfilePage from "./pages/ProfilePage";
 import AdminPanel from "./pages/AdminPanel";
 import { SERVICES } from "./data/services";
+import { isAdminRoute } from "./utils/adminRoute";
 import "./index.css";
 
 function determineInitialView() {
-  // 1. Check URL hash first
+  // 1. Check secret admin route or URL hash first
+  if (isAdminRoute()) return "admin";
   const hash = window.location.hash;
-  if (hash === "#admin") return "admin";
   if (hash === "#site") return "site";
   if (hash === "#landing") return "landing";
   if (hash === "#login") return "auth";
@@ -66,12 +67,15 @@ function AppInner() {
     }
   }, []);
 
-  // Handle URL hash changes (#admin, #site, #landing, #login)
+  // Handle URL hash changes (secret admin route, #site, #landing, #login)
   useEffect(() => {
     const check = () => {
+      if (isAdminRoute()) {
+        setView("admin");
+        return;
+      }
       const hash = window.location.hash;
-      if (hash === "#admin") setView("admin");
-      else if (hash === "#site") setView("site");
+      if (hash === "#site") setView("site");
       else if (hash === "#landing") setView("landing");
       else if (hash === "#login") {
         setAuthMode("login");
@@ -148,7 +152,14 @@ function AppInner() {
   }
 
   if (view === "admin") {
-    return <AdminPanel onBack={() => { setView("landing"); window.location.hash = ""; }} />;
+    return (
+      <AdminPanel
+        onBack={() => {
+          setView("landing");
+          window.history.replaceState(null, "", "/");
+        }}
+      />
+    );
   }
 
   if (view === "auth") {

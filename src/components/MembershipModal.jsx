@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { collection, addDoc, doc, onSnapshot, serverTimestamp } from "firebase/firestore";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { getPlans } from "../data/services";
-
-const WHATSAPP_NUMBER = "919999999999"; // Replace
+import { ENV, openWhatsAppChat } from "../config";
 
 export default function MembershipModal({ service, user, profile, onClose }) {
   const { t, dark } = useTheme();
-  const C = "'Courier New', Courier, monospace";
+  const C = SITE_FONT;
   const [step, setStep] = useState("plans");
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [txnId, setTxnId] = useState("");
@@ -53,7 +52,7 @@ export default function MembershipModal({ service, user, profile, onClose }) {
 
       // Notify admin via WhatsApp
       const msg = `🔐 *New Order - HackSecure*\n\n*Order ID:* ${ref.id}\n*Service:* ${service.title}\n*Plan:* ${selectedPlan.name} — ₹${selectedPlan.price.toLocaleString()}\n*Client:* ${order.userName}\n*Email:* ${order.userEmail}\n*UTR:* ${txnId.trim()}\n\nPlease verify and approve in admin panel.`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+      openWhatsAppChat(msg, { number: ENV.PAYMENT_WHATSAPP_NUMBER });
 
       setStep("confirm");
     } catch (err) {

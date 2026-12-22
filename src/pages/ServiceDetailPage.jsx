@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
 
 export default function ServiceDetailPage({ service, onSelectPlan, onBack }) {
   const { t, dark } = useTheme();
-  const C = "'Courier New', Courier, monospace";
+  const C = SITE_FONT;
   const [activeTab, setActiveTab] = useState("overview");
 
   const tabs = [
@@ -101,7 +101,7 @@ export default function ServiceDetailPage({ service, onSelectPlan, onBack }) {
               color: activeTab === tab.id ? t.accent : t.textMuted,
               borderBottom: `2px solid ${activeTab === tab.id ? t.accent : "transparent"}`,
               fontFamily: C, fontSize: 13, cursor: "pointer",
-              fontWeight: activeTab === tab.id ? 700 : 400,
+              fontWeight: activeTab === tab.id ? 800 : 600,
               transition: "all 0.2s",
             }}>{tab.label}</button>
           ))}

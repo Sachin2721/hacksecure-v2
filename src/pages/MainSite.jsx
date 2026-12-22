@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import { SERVICES } from "../data/services";
+import { ENV, openWhatsAppChat } from "../config";
 
-const WHATSAPP = "6285138798883"; // Admin's WhatsApp number in international format without '+' or dashes
-const ADMIN_EMAIL = "admin@hacksecure.com";
-const WEB3FORMS_KEY = "59dfd499-9e30-415e-92a2-bed61ddcf529";
+const ADMIN_EMAIL = ENV.ADMIN_EMAIL;
+const WEB3FORMS_KEY = ENV.WEB3FORMS_KEY;
 
 function openWA(msg) {
-  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+  openWhatsAppChat(msg);
 }
 function scrollTo(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -18,7 +18,7 @@ function scrollTo(id) {
 function Navbar({ onLoginClick, onProfileClick, onLogout, onLandingClick }) {
   const { t, dark, toggle } = useTheme();
   const { user, profile } = useAuth();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -139,7 +139,7 @@ function Navbar({ onLoginClick, onProfileClick, onLogout, onLandingClick }) {
 // ─── HOME SECTION ─────────────────────────────────────────────────────────────
 function HomeSection({ onServiceClick }) {
   const { t, dark } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   return (
     <section id="home" style={{ minHeight: "100vh", background: t.bg, position: "relative", display: "flex", alignItems: "center", overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, backgroundImage: `linear-gradient(${t.gridLine} 1px,transparent 1px),linear-gradient(90deg,${t.gridLine} 1px,transparent 1px)`, backgroundSize: "60px 60px" }} />
@@ -151,7 +151,7 @@ function HomeSection({ onServiceClick }) {
             Secure Your Digital<br />
             <span style={{ color: t.accent, textShadow: dark ? `0 0 30px ${t.accentGlow}` : "none" }}>Infrastructure</span>
           </h1>
-          <p style={{ color: t.textSub, lineHeight: 1.7, marginBottom: 32, fontFamily: "Georgia,serif", fontSize: 16, maxWidth: 480 }}>
+          <p style={{ color: t.textSub, lineHeight: 1.7, marginBottom: 32, fontFamily: C, fontWeight: 600, fontSize: 16, maxWidth: 480 }}>
             Expert penetration testing, vulnerability assessments, and cybersecurity solutions to protect your systems before attackers strike.
           </p>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
@@ -198,7 +198,7 @@ function HomeSection({ onServiceClick }) {
 // ─── ABOUT SECTION ────────────────────────────────────────────────────────────
 function AboutSection() {
   const { t, dark } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   return (
     <section id="about" style={{ background: t.bg2, padding: "100px 5%", borderTop: `1px solid ${t.border}` }}>
       <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", gap: 60, flexWrap: "wrap", alignItems: "center" }}>
@@ -213,10 +213,10 @@ function AboutSection() {
           <h2 style={{ fontSize: "clamp(1.6rem,3vw,2.4rem)", fontWeight: 900, color: t.text, fontFamily: C, marginBottom: 20 }}>
             We Defend. You <span style={{ color: t.accent }}>Grow Safely.</span>
           </h2>
-          <p style={{ color: t.textSub, lineHeight: 1.8, marginBottom: 16, fontFamily: "Georgia,serif" }}>
+          <p style={{ color: t.textSub, lineHeight: 1.8, marginBottom: 16, fontFamily: C, fontWeight: 600 }}>
             Over 3,598 projects completed. Clients trust us for on-time delivery, confidentiality, and results that matter.
           </p>
-          <p style={{ color: t.textSub, lineHeight: 1.8, fontFamily: "Georgia,serif" }}>
+          <p style={{ color: t.textSub, lineHeight: 1.8, fontFamily: C, fontWeight: 600 }}>
             We take a job <span style={{ color: t.accent }}>ONLY if we can deliver it</span> — no guesswork, no delays.
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 28 }}>
@@ -236,7 +236,7 @@ function AboutSection() {
 // ─── SERVICES SECTION ─────────────────────────────────────────────────────────
 function ServicesSection({ onServiceClick }) {
   const { t } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   return (
     <section id="services" style={{ background: t.bg, padding: "100px 5%", borderTop: `1px solid ${t.border}` }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
@@ -245,7 +245,7 @@ function ServicesSection({ onServiceClick }) {
           <h2 style={{ fontSize: "clamp(1.8rem,3.5vw,2.6rem)", fontWeight: 900, color: t.text, fontFamily: C }}>
             Our Cybersecurity <span style={{ color: t.accent }}>Services</span>
           </h2>
-          <p style={{ color: t.textMuted, maxWidth: 500, margin: "14px auto 0", fontFamily: "Georgia,serif", fontSize: 15 }}>
+          <p style={{ color: t.textMuted, maxWidth: 500, margin: "14px auto 0", fontFamily: C, fontWeight: 600, fontSize: 15 }}>
             Click any service to see full details, pricing, and book your consultation.
           </p>
         </div>
@@ -259,7 +259,7 @@ function ServicesSection({ onServiceClick }) {
 
 function ServiceCard({ service, onServiceClick }) {
   const { t } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   const [hov, setHov] = useState(false);
   return (
     <div
@@ -298,14 +298,16 @@ function ServiceCard({ service, onServiceClick }) {
 // ─── CONTACT SECTION ──────────────────────────────────────────────────────────
 function ContactSection() {
   const { t } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle");
   const set = k => e => setForm({ ...form, [k]: e.target.value });
   const inp = { width: "100%", padding: "12px 14px", background: t.inputBg, border: `1px solid ${t.inputBorder}`, borderRadius: 8, color: t.text, fontSize: 14, fontFamily: C, boxSizing: "border-box", outline: "none", marginBottom: 12, transition: "border-color 0.2s" };
 
   const handleSubmit = async e => {
-    e.preventDefault(); setStatus("sending");
+    e.preventDefault();
+    if (!WEB3FORMS_KEY) { setStatus("error"); return; }
+    setStatus("sending");
     try {
       const res = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: "New Contact - HackSecure", from_name: "HackSecure", replyto: form.email, ...form }) });
       const d = await res.json();
@@ -321,7 +323,7 @@ function ContactSection() {
           <h2 style={{ fontSize: "clamp(1.8rem,3vw,2.4rem)", fontWeight: 900, color: t.text, fontFamily: C, marginBottom: 18 }}>
             Let's Secure <span style={{ color: t.accent }}>Your Systems</span>
           </h2>
-          <p style={{ color: t.textSub, lineHeight: 1.7, fontFamily: "Georgia,serif", marginBottom: 28 }}>Reach out confidentially — we respond quickly.</p>
+          <p style={{ color: t.textSub, lineHeight: 1.7, fontFamily: C, fontWeight: 600, marginBottom: 28 }}>Reach out confidentially — we respond quickly.</p>
           <button onClick={() => openWA("Hi HackSecure! I need cybersecurity help.")} style={{
             display: "flex", alignItems: "center", gap: 12,
             background: "rgba(37,211,102,0.08)", border: "1px solid rgba(37,211,102,0.3)",
@@ -371,7 +373,7 @@ function ContactSection() {
 // ─── FOOTER ───────────────────────────────────────────────────────────────────
 function Footer({ onLoginClick }) {
   const { t } = useTheme();
-  const C = "'Courier New',monospace";
+  const C = SITE_FONT;
   return (
     <footer style={{ background: t.bg2, borderTop: `1px solid ${t.border}`, padding: "60px 5% 28px", fontFamily: C }}>
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
@@ -406,8 +408,7 @@ function Footer({ onLoginClick }) {
         <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 22, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
           <span style={{ color: t.textMuted, fontSize: 12 }}>© {new Date().getFullYear()} HackSecure. All rights reserved.</span>
           <span style={{ color: t.textMuted, fontSize: 12 }}>
-            Built for <span style={{ color: t.accent }}>ethical</span> professionals ·{" "}
-            <button onClick={() => window.location.hash = "#admin"} style={{ background: "none", border: "none", color: t.textMuted, fontSize: 12, cursor: "pointer", fontFamily: C }}>Admin</button>
+            Built for <span style={{ color: t.accent }}>ethical</span> professionals
           </span>
         </div>
       </div>

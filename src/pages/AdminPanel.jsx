@@ -4,11 +4,12 @@ import {
   collection, onSnapshot, doc, updateDoc,
   setDoc, deleteDoc, query, orderBy, getDoc,
 } from "firebase/firestore";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
+import { ENV } from "../config";
+import { useLoginLimiter, formatRemainingTime } from "../utils/loginLimiter";
 
-const WHATSAPP_ADMIN = "6285138798883";
-const ADMIN_PASSWORD = "hacksecure@admin"; // Change this
-const C = "'Courier New', Courier, monospace";
+const ADMIN_PASSWORD = ENV.ADMIN_PASSWORD;
+const C = SITE_FONT;
 
 // ─── STATUS BADGE ──────────────────────────────────────────────────────────────
 function Badge({ status, t }) {
@@ -462,6 +463,7 @@ function LeadRow({ lead, onUpdate, t, dark }) {
 // ─── MAIN ADMIN PANEL ──────────────────────────────────────────────────────────
 export default function AdminPanel({ onBack }) {
   const { t, dark, toggle } = useTheme();
+  const limiter = useLoginLimiter("hs_login_limit_admin");
   const [authed, setAuthed] = useState(false);
   const [password, setPassword] = useState("");
   const [passErr, setPassErr] = useState("");
@@ -592,24 +594,62 @@ export default function AdminPanel({ onBack }) {
             <div style={{ color: t.accent, fontSize: 18, fontWeight: 900, letterSpacing: "0.1em" }}>ADMIN PANEL</div>
             <div style={{ color: t.textMuted, fontSize: 12, marginTop: 4 }}>HackSecure Internal Access Only</div>
           </div>
-          <form onSubmit={e => { e.preventDefault(); if (password === ADMIN_PASSWORD) setAuthed(true); else setPassErr("Incorrect password."); }}>
+          <form onSubmit={e => {
+            e.preventDefault();
+            if (limiter.isBlocked) {
+              setPassErr(`Access blocked. Try again in ${limiter.formattedRemaining}.`);
+              return;
+            }
+            if (!ADMIN_PASSWORD) {
+              setPassErr("Admin password is not configured.");
+              return;
+            }
+            if (!password) {
+              setPassErr("Please enter the admin password.");
+              return;
+            }
+            if (password === ADMIN_PASSWORD) {
+              limiter.resetAttempts();
+              setAuthed(true);
+            } else {
+              const res = limiter.recordFailure();
+              if (res.blocked) {
+                setPassErr(`🚫 Too many failed attempts. Blocked for ${formatRemainingTime(res.remainingMs)}.`);
+              } else {
+                setPassErr(`Incorrect password. (${res.attemptsLeft} attempt${res.attemptsLeft === 1 ? "" : "s"} left)`);
+              }
+            }
+          }}>
             <input type="password" placeholder="Admin Password" value={password}
+              disabled={limiter.isBlocked}
               onChange={e => { setPassword(e.target.value); setPassErr(""); }}
               style={{
                 width: "100%", padding: "12px 14px", background: t.inputBg,
                 border: `1px solid ${t.inputBorder}`, borderRadius: 8, color: t.text,
                 fontSize: 14, fontFamily: C, boxSizing: "border-box", outline: "none", marginBottom: 10,
+                opacity: limiter.isBlocked ? 0.6 : 1,
               }}
               onFocus={e => e.target.style.borderColor = t.accent}
               onBlur={e => e.target.style.borderColor = t.inputBorder}
             />
-            {passErr && <div style={{ color: t.red, fontSize: 13, marginBottom: 10 }}>{passErr}</div>}
-            <button type="submit" style={{
-              width: "100%", padding: 13, background: t.accent, color: "#fff",
+            {limiter.isBlocked ? (
+              <div style={{
+                background: `rgba(${dark ? "255,60,60" : "180,0,0"},0.12)`,
+                border: `1px solid rgba(${dark ? "255,60,60" : "180,0,0"},0.4)`,
+                borderRadius: 8, padding: "10px 12px", marginBottom: 12,
+                color: t.red, fontSize: 12, lineHeight: 1.5,
+              }}>
+                🚫 Too many failed attempts. Access blocked for <strong>{limiter.formattedRemaining}</strong>.
+              </div>
+            ) : passErr && <div style={{ color: t.red, fontSize: 13, marginBottom: 10 }}>{passErr}</div>}
+            <button type="submit" disabled={limiter.isBlocked} style={{
+              width: "100%", padding: 13,
+              background: limiter.isBlocked ? t.red : t.accent, color: "#fff",
               border: "none", borderRadius: 8, fontWeight: 900, fontSize: 14,
-              cursor: "pointer", fontFamily: C, letterSpacing: "0.06em",
+              cursor: limiter.isBlocked ? "not-allowed" : "pointer", fontFamily: C, letterSpacing: "0.06em",
               boxShadow: `0 0 20px ${t.accentGlow}`,
-            }}>ACCESS PANEL →</button>
+              opacity: limiter.isBlocked ? 0.65 : 1,
+            }}>{limiter.isBlocked ? `BLOCKED (${limiter.formattedRemaining})` : "ACCESS PANEL →"}</button>
           </form>
           <button onClick={onBack} style={{
             width: "100%", marginTop: 10, padding: 10,
@@ -661,7 +701,7 @@ export default function AdminPanel({ onBack }) {
             color: tab === nt.id ? t.accent : t.textMuted,
             borderBottom: `2px solid ${tab === nt.id ? t.accent : "transparent"}`,
             fontFamily: C, fontSize: 13, cursor: "pointer",
-            fontWeight: tab === nt.id ? 700 : 400,
+            fontWeight: tab === nt.id ? 800 : 600,
             transition: "all 0.2s", whiteSpace: "nowrap",
           }}>{nt.label}</button>
         ))}

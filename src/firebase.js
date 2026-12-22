@@ -3,16 +3,15 @@ import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
 
-// 🔧 Replace with your Firebase project config
-// Get from: Firebase Console → Project Settings → Your Apps → Web App
+// Loaded from environment variables (see .env.example)
 const firebaseConfig = {
-    apiKey: "AIzaSyCq2ComHi4yO5TyqAjAFObTXn572plQnpg",
-    authDomain: "security-85533.firebaseapp.com",
-    projectId: "security-85533",
-    storageBucket: "security-85533.firebasestorage.app",
-    messagingSenderId: "139024014339",
-    appId: "1:139024014339:web:e9094e754b59f512de4236",
-    measurementId: "G-38BKBK4GX6"
+    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_FIREBASE_APP_ID,
+    measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);

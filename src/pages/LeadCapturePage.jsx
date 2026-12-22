@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
@@ -33,7 +33,7 @@ const NOTE_ICON = "📝";
 
 export default function LeadCapturePage({ service, onProceed, onSkip }) {
   const { t, dark } = useTheme();
-  const C = "'Courier New', Courier, monospace";
+  const C = SITE_FONT;
 
   const [form, setForm] = useState({
     name: "",

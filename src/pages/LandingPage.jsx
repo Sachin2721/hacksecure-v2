@@ -1,19 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { SERVICES } from "../data/services";
+import { ENV, openWhatsAppChat } from "../config";
 
-const WHATSAPP_NUM = "6285138798883";
-const C = "'Courier New', Courier, monospace";
-// Configurable Main Site URL for separate domain setup (e.g. "https://app.hacksecure.com")
-const MAIN_SITE_URL = (import.meta.env.VITE_MAIN_SITE_URL || "").replace(/\/$/, "");
+const C = SITE_FONT;
+const MAIN_SITE_URL = ENV.MAIN_SITE_URL;
 
 function openWhatsApp(text = "Hi HackSecure! I want to inquire about cybersecurity freelance services.") {
-  if (typeof window !== "undefined" && typeof window.fbq === "function") {
-    window.fbq("track", "Contact");
-  }
-  window.open(`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(text)}`, "_blank");
+  openWhatsAppChat(text, { trackContact: true });
 }
 
 export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick }) {
@@ -35,25 +31,26 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
   const [formError, setFormError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // Timer reference for the 10s popup
+  // Timer reference for the 1-minute popup
+  const POPUP_DELAY_MS = 60000;
   const popupTimerRef = useRef(null);
   const hasSubmittedBefore = typeof window !== "undefined" && localStorage.getItem("hs_lead_done") === "1";
 
-  // ── 10s Periodic Popup Timer ───────────────────────────────────────────────
+  const scheduleNextPopup = (delay = POPUP_DELAY_MS) => {
+    if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    popupTimerRef.current = setTimeout(() => {
+      if (localStorage.getItem("hs_lead_done") !== "1" && !submitted) {
+        setModalOpen(true);
+      }
+    }, delay);
+  };
+
+  // ── 1-Minute Periodic Popup Timer ──────────────────────────────────────────
   useEffect(() => {
     if (hasSubmittedBefore) return;
 
-    const scheduleNextPopup = (delay = 10000) => {
-      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
-      popupTimerRef.current = setTimeout(() => {
-        if (localStorage.getItem("hs_lead_done") !== "1" && !submitted) {
-          setModalOpen(true);
-        }
-      }, delay);
-    };
-
-    // First auto-popup after 8 seconds
-    scheduleNextPopup(8000);
+    // First auto-popup after 1 minute
+    scheduleNextPopup(POPUP_DELAY_MS);
 
     return () => {
       if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
@@ -64,16 +61,12 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
     setModalOpen(false);
     setFormError("");
     if (!submitted && localStorage.getItem("hs_lead_done") !== "1") {
-      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
-      popupTimerRef.current = setTimeout(() => {
-        if (localStorage.getItem("hs_lead_done") !== "1" && !submitted) {
-          setModalOpen(true);
-        }
-      }, 10000);
+      scheduleNextPopup(POPUP_DELAY_MS);
     }
   };
 
   const handleOpenLeadModal = (service = null) => {
+    if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
     setMobileMenuOpen(false);
     if (service) {
       setSelectedService(service);
@@ -1556,7 +1549,9 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               Freelance cybersecurity experts dealing in ethical and unethical operations per client requirement.
             </p>
             <div style={{ marginTop: 10 }}>
-              <span style={{ color: t.accent, fontSize: 11.5, fontWeight: 700 }}>WhatsApp: +{WHATSAPP_NUM}</span>
+              {ENV.WHATSAPP_NUMBER && (
+                <span style={{ color: t.accent, fontSize: 11.5, fontWeight: 700 }}>WhatsApp: +{ENV.WHATSAPP_NUMBER}</span>
+              )}
             </div>
           </div>
 
