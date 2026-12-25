@@ -4,17 +4,47 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="HackSecure — Professional Ethical Hacking & Cybersecurity Services" />
+
+    <meta
+      name="description"
+      content="HackSecure — Professional Ethical Hacking & Cybersecurity Services"
+    />
     <meta name="theme-color" content="#007a5e" />
+
     <title>HackSecure — Ethical Hacking & Cybersecurity</title>
 
-    <!-- Google Fonts: Space Grotesk & Inter -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Google Tag Manager -->
+    <script>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({
+          "gtm.start": new Date().getTime(),
+          event: "gtm.js"
+        });
+
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l !== "dataLayer" ? "&l=" + l : "";
+
+        j.async = true;
+        j.src =
+          "https://www.googletagmanager.com/gtm.js?id=" +
+          i +
+          dl;
+
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-5BWPCBXF");
+    </script>
+    <!-- End Google Tag Manager -->
 
     <!-- Meta Pixel Code -->
     <script>
@@ -26,20 +56,41 @@
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
+
       fbq('init', '2104228894306047');
       fbq('track', 'PageView');
     </script>
     <!-- End Meta Pixel Code -->
+
   </head>
+
   <body>
+
+    <!-- Google Tag Manager (noscript) -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-5BWPCBXF"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden"
+      ></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
     <!-- Meta Pixel Fallback -->
     <noscript>
-      <img height="1" width="1" style="display:none"
+      <img
+        height="1"
+        width="1"
+        style="display:none"
         src="https://www.facebook.com/tr?id=2104228894306047&ev=PageView&noscript=1"
         alt="Meta Pixel"
       />
     </noscript>
+
     <div id="root"></div>
+
     <script type="module" src="/src/main.jsx"></script>
+
   </body>
 </html>
