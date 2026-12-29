@@ -5,7 +5,7 @@ import { useLoginLimiter, formatRemainingTime } from "../utils/loginLimiter";
 
 export default function AuthPage({ mode: initialMode, onBack }) {
   const { signup, login } = useAuth();
-  const { t, dark, toggle } = useTheme();
+  const { t, dark } = useTheme();
   const limiter = useLoginLimiter("hs_login_limit_user");
   const [mode, setMode] = useState(initialMode || "login");
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
@@ -88,16 +88,6 @@ export default function AuthPage({ mode: initialMode, onBack }) {
         background: `radial-gradient(circle,${t.accentDim} 0%,transparent 70%)`,
         pointerEvents: "none",
       }} />
-
-      {/* Theme toggle */}
-      <button onClick={toggle} style={{
-        position: "absolute", top: 20, right: 20,
-        background: t.bg3, border: `1px solid ${t.border}`,
-        borderRadius: 8, padding: "8px 14px",
-        color: t.textSub, cursor: "pointer", fontFamily: C, fontSize: 13,
-      }}>
-        {dark ? "☀️ Light" : "🌙 Dark"}
-      </button>
 
       <div style={{
         position: "relative", zIndex: 2,

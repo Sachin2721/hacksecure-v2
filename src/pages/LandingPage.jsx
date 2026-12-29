@@ -4,6 +4,12 @@ import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { SERVICES } from "../data/services";
 import { ENV, openWhatsAppChat } from "../config";
+import { trackGoogleConversion } from "../utils/tracking";
+import WhatsAppIcon from "../components/WhatsAppIcon";
+import ServiceIcon from "../components/ServiceIcon";
+
+const WA_GREEN = "#25D366";
+const WA_BORDER = "#1ebe57";
 
 const C = SITE_FONT;
 const MAIN_SITE_URL = ENV.MAIN_SITE_URL;
@@ -13,7 +19,7 @@ function openWhatsApp(text = "Hi HackSecure! I want to inquire about cybersecuri
 }
 
 export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick }) {
-  const { t, dark, toggle } = useTheme();
+  const { t, dark } = useTheme();
 
   // ── Lead Form & UI State ───────────────────────────────────────────────────
   const [modalOpen, setModalOpen] = useState(false);
@@ -117,6 +123,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
           currency: "USD"
         });
       }
+      trackGoogleConversion({ value: 1.0, currency: "INR" });
       setSubmitted(true);
       if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
       setSubmitting(false);
@@ -204,7 +211,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               flexShrink: 0,
             }}
           >
-            <span style={{ fontSize: 14, color: "#000", fontWeight: 900 }}>H</span>
+            <span style={{ fontSize: 14, color: dark ? "#000" : "#fff", fontWeight: 900 }}>H</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ color: t.accent, fontSize: 18, fontWeight: 900, letterSpacing: "0.06em" }}>
@@ -242,29 +249,12 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
             Safety & Trust
           </a>
 
-          {/* Theme Toggle */}
-          <button
-            onClick={toggle}
-            style={{
-              background: t.cardBg,
-              border: `1px solid ${t.border}`,
-              borderRadius: 8,
-              padding: "6px 10px",
-              cursor: "pointer",
-              fontSize: 13,
-              color: t.text,
-            }}
-            title="Toggle theme"
-          >
-            {dark ? "🌙" : "☀️"}
-          </button>
-
           {/* Consultation Button */}
           <button
             onClick={() => handleOpenLeadModal()}
             style={{
               background: t.accent,
-              color: "#000",
+              color: dark ? "#000" : "#fff",
               border: "none",
               borderRadius: 8,
               padding: "8px 16px",
@@ -283,46 +273,33 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
           <button
             onClick={() => openWhatsApp("Hi HackSecure! I want to inquire about cybersecurity freelance services.")}
             style={{
-              background: "rgba(37,211,102,0.12)",
-              color: "#25d366",
-              border: "1px solid rgba(37,211,102,0.35)",
+              background: WA_GREEN,
+              color: "#fff",
+              border: `1px solid ${WA_BORDER}`,
               borderRadius: 8,
               padding: "7px 14px",
-              fontWeight: 700,
+              fontWeight: 800,
               fontSize: 12,
               cursor: "pointer",
               fontFamily: C,
               display: "flex",
               alignItems: "center",
-              gap: 5,
+              gap: 6,
+              boxShadow: "0 4px 14px rgba(37,211,102,0.35)",
             }}
           >
-            💬 WhatsApp Us
+            <WhatsAppIcon size={15} />
+            <span>WhatsApp Us</span>
           </button>
         </div>
 
         {/* Mobile Header Quick Actions */}
         <div style={{ display: "flex", alignItems: "center", gap: 8 }} className="hs-mobile-nav">
           <button
-            onClick={toggle}
-            style={{
-              background: t.cardBg,
-              border: `1px solid ${t.border}`,
-              borderRadius: 8,
-              padding: "6px 8px",
-              cursor: "pointer",
-              fontSize: 12,
-              color: t.text,
-            }}
-          >
-            {dark ? "🌙" : "☀️"}
-          </button>
-
-          <button
             onClick={() => handleOpenLeadModal()}
             style={{
               background: t.accent,
-              color: "#000",
+              color: dark ? "#000" : "#fff",
               border: "none",
               borderRadius: 8,
               padding: "7px 12px",
@@ -411,7 +388,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                 width: "100%",
                 padding: "12px",
                 background: t.accent,
-                color: "#000",
+                color: dark ? "#000" : "#fff",
                 border: "none",
                 borderRadius: 10,
                 fontWeight: 900,
@@ -430,17 +407,23 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               style={{
                 width: "100%",
                 padding: "12px",
-                background: "rgba(37,211,102,0.12)",
-                color: "#25d366",
-                border: "1px solid rgba(37,211,102,0.4)",
+                background: WA_GREEN,
+                color: "#fff",
+                border: `1px solid ${WA_BORDER}`,
                 borderRadius: 10,
-                fontWeight: 700,
+                fontWeight: 800,
                 fontSize: 13,
                 cursor: "pointer",
                 fontFamily: C,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                boxShadow: "0 4px 14px rgba(37,211,102,0.35)",
               }}
             >
-              💬 WhatsApp Directly (24/7)
+              <WhatsAppIcon size={16} />
+              <span>WhatsApp Directly (24/7)</span>
             </button>
             <button
               onClick={() => handleSiteNavigation()}
@@ -570,7 +553,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               onClick={() => handleOpenLeadModal()}
               style={{
                 background: t.accent,
-                color: "#000",
+                color: dark ? "#000" : "#fff",
                 border: "none",
                 borderRadius: 10,
                 padding: "13px 24px",
@@ -593,12 +576,12 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
             <button
               onClick={() => openWhatsApp("Hello HackSecure! I want to hire freelance cybersecurity services.")}
               style={{
-                background: "rgba(37,211,102,0.12)",
-                color: "#25d366",
-                border: "1px solid rgba(37,211,102,0.4)",
+                background: WA_GREEN,
+                color: "#fff",
+                border: `1px solid ${WA_BORDER}`,
                 borderRadius: 10,
                 padding: "13px 20px",
-                fontWeight: 700,
+                fontWeight: 800,
                 fontSize: 13.5,
                 cursor: "pointer",
                 fontFamily: C,
@@ -606,9 +589,11 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 8,
+                boxShadow: "0 4px 16px rgba(37,211,102,0.35)",
               }}
             >
-              💬 WhatsApp (24/7)
+              <WhatsAppIcon size={17} />
+              <span>WhatsApp (24/7)</span>
             </button>
 
             <button
@@ -932,7 +917,9 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               )}
 
               <div>
-                <div style={{ fontSize: 28, marginBottom: 10 }}>{svc.emoji}</div>
+                <div style={{ marginBottom: 10 }}>
+                  <ServiceIcon service={svc} size={32} />
+                </div>
                 <h3 style={{ color: t.text, fontSize: 15, fontWeight: 700, margin: "0 0 6px 0" }}>
                   {svc.title}
                 </h3>
@@ -1102,7 +1089,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               onClick={() => handleOpenLeadModal()}
               style={{
                 background: t.accent,
-                color: "#000",
+                color: dark ? "#000" : "#fff",
                 border: "none",
                 borderRadius: 10,
                 padding: "12px 24px",
@@ -1193,7 +1180,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                   height: 40,
                   borderRadius: "50%",
                   background: `linear-gradient(135deg, ${t.accent}, #007755)`,
-                  color: "#000",
+                  color: dark ? "#000" : "#fff",
                   fontWeight: 900,
                   fontSize: 15,
                   display: "flex",
@@ -1409,7 +1396,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                 onClick={() => handleOpenLeadModal()}
                 style={{
                   background: t.accent,
-                  color: "#000",
+                  color: dark ? "#000" : "#fff",
                   border: "none",
                   borderRadius: 8,
                   padding: "11px 20px",
@@ -1424,18 +1411,23 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               <button
                 onClick={() => openWhatsApp("Hi! I have a question regarding your 5% advance and refund policy.")}
                 style={{
-                  background: "transparent",
-                  color: "#25d366",
-                  border: "1px solid rgba(37,211,102,0.4)",
+                  background: WA_GREEN,
+                  color: "#fff",
+                  border: `1px solid ${WA_BORDER}`,
                   borderRadius: 8,
                   padding: "11px 18px",
-                  fontWeight: 700,
+                  fontWeight: 800,
                   fontSize: 12.5,
                   cursor: "pointer",
                   fontFamily: C,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 7,
+                  boxShadow: "0 4px 14px rgba(37,211,102,0.35)",
                 }}
               >
-                💬 Ask on WhatsApp
+                <WhatsAppIcon size={16} />
+                <span>Ask on WhatsApp</span>
               </button>
             </div>
           </div>
@@ -1483,7 +1475,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
               onClick={() => handleOpenLeadModal()}
               style={{
                 background: t.accent,
-                color: "#000",
+                color: dark ? "#000" : "#fff",
                 border: "none",
                 borderRadius: 10,
                 padding: "13px 26px",
@@ -1499,18 +1491,23 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
             <button
               onClick={() => openWhatsApp("Hi HackSecure! I want to start a cybersecurity project.")}
               style={{
-                background: "rgba(37,211,102,0.12)",
-                color: "#25d366",
-                border: "1px solid rgba(37,211,102,0.4)",
+                background: WA_GREEN,
+                color: "#fff",
+                border: `1px solid ${WA_BORDER}`,
                 borderRadius: 10,
                 padding: "13px 22px",
-                fontWeight: 700,
+                fontWeight: 800,
                 fontSize: 13.5,
                 cursor: "pointer",
                 fontFamily: C,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                boxShadow: "0 4px 16px rgba(37,211,102,0.35)",
               }}
             >
-              💬 WhatsApp Us Directly
+              <WhatsAppIcon size={17} />
+              <span>WhatsApp Us Directly</span>
             </button>
           </div>
 
@@ -1586,7 +1583,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                 width: "100%",
                 padding: "9px",
                 background: t.accent,
-                color: "#000",
+                color: "#ffffffff",
                 border: "none",
                 borderRadius: 8,
                 fontWeight: 900,
@@ -1646,13 +1643,13 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
           bottom: 20,
           right: 18,
           zIndex: 999,
-          background: "#25d366",
+          background: WA_GREEN,
           color: "#fff",
           borderRadius: 30,
           padding: "10px 16px",
           display: "flex",
           alignItems: "center",
-          gap: 6,
+          gap: 7,
           fontWeight: 900,
           fontSize: 13,
           cursor: "pointer",
@@ -1660,7 +1657,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
           transition: "all 0.2s",
         }}
       >
-        <span style={{ fontSize: 16 }}>💬</span>
+        <WhatsAppIcon size={18} />
         <span className="hs-wa-text">WhatsApp</span>
       </div>
 
@@ -1755,21 +1752,23 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                   <button
                     onClick={() => openWhatsApp("Hi HackSecure! I just submitted my requirement on the website.")}
                     style={{
-                      background: "#25d366",
+                      background: WA_GREEN,
                       color: "#fff",
-                      border: "none",
+                      border: `1px solid ${WA_BORDER}`,
                       borderRadius: 8,
                       padding: "11px 18px",
-                      fontWeight: 700,
+                      fontWeight: 800,
                       fontSize: 12.5,
                       cursor: "pointer",
                       fontFamily: C,
                       display: "inline-flex",
                       alignItems: "center",
-                      gap: 6,
+                      gap: 7,
+                      boxShadow: "0 4px 14px rgba(37,211,102,0.35)",
                     }}
                   >
-                    💬 Chat on WhatsApp
+                    <WhatsAppIcon size={16} />
+                    <span>Chat on WhatsApp</span>
                   </button>
                   <button
                     onClick={handleCloseModal}
@@ -1981,7 +1980,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                           justifyContent: "center",
                         }}
                       >
-                        {agreed && <span style={{ color: "#000", fontSize: 10, fontWeight: 900 }}>✓</span>}
+                        {agreed && <span style={{ color: dark ? "#000" : "#fff", fontSize: 10, fontWeight: 900 }}>✓</span>}
                       </div>
                       <span
                         onClick={() => setAgreed((p) => !p)}
@@ -2017,7 +2016,7 @@ export default function LandingPage({ onEnterSite, onServiceSelect, onLoginClick
                       width: "100%",
                       padding: "13px",
                       background: submitting ? `${t.accent}88` : t.accent,
-                      color: "#000",
+                      color: dark ? "#000" : "#fff",
                       border: "none",
                       borderRadius: 8,
                       fontWeight: 900,

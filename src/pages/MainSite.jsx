@@ -3,6 +3,9 @@ import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
 import { SERVICES } from "../data/services";
 import { ENV, openWhatsAppChat } from "../config";
+import { trackGoogleConversion } from "../utils/tracking";
+import WhatsAppIcon from "../components/WhatsAppIcon";
+import ServiceIcon from "../components/ServiceIcon";
 
 const ADMIN_EMAIL = ENV.ADMIN_EMAIL;
 const WEB3FORMS_KEY = ENV.WEB3FORMS_KEY;
@@ -16,7 +19,7 @@ function scrollTo(id) {
 
 // ─── NAVBAR ───────────────────────────────────────────────────────────────────
 function Navbar({ onLoginClick, onProfileClick, onLogout, onLandingClick }) {
-  const { t, dark, toggle } = useTheme();
+  const { t, dark } = useTheme();
   const { user, profile } = useAuth();
   const C = SITE_FONT;
   const [open, setOpen] = useState(false);
@@ -76,12 +79,6 @@ function Navbar({ onLoginClick, onProfileClick, onLogout, onLandingClick }) {
           >{l === "Contact" ? "📞 Contact" : l}</button>
         ))}
 
-        <button onClick={toggle} style={{
-          background: t.bg3, border: `1px solid ${t.border}`,
-          borderRadius: 8, padding: "6px 12px",
-          color: t.textSub, cursor: "pointer", fontFamily: C, fontSize: 13,
-        }}>{dark ? "☀️" : "🌙"}</button>
-
         {user ? (
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <button onClick={onProfileClick} style={{
@@ -124,7 +121,6 @@ function Navbar({ onLoginClick, onProfileClick, onLogout, onLandingClick }) {
             }}>{l}</button>
           ))}
           <button onClick={() => { setOpen(false); openWA("Hi!"); }} style={{ background: "none", border: "none", color: t.accent, fontSize: 16, fontFamily: C, cursor: "pointer" }}>📞 Contact</button>
-          <button onClick={toggle} style={{ background: t.bg3, border: `1px solid ${t.border}`, borderRadius: 8, padding: "7px 18px", color: t.textSub, cursor: "pointer", fontFamily: C, fontSize: 13 }}>{dark ? "☀️ Light" : "🌙 Dark"}</button>
           {user
             ? <button onClick={() => { setOpen(false); onProfileClick(); }} style={{ background: t.accent, color: "#fff", border: "none", borderRadius: 8, padding: "9px 22px", fontWeight: 900, cursor: "pointer", fontFamily: C }}>My Profile</button>
             : <button onClick={() => { setOpen(false); onLoginClick(); }} style={{ background: t.accent, color: "#fff", border: "none", borderRadius: 8, padding: "9px 22px", fontWeight: 900, cursor: "pointer", fontFamily: C }}>Sign In</button>
@@ -274,7 +270,7 @@ function ServiceCard({ service, onServiceClick }) {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-        <span style={{ fontSize: 30 }}>{service.emoji}</span>
+        <ServiceIcon service={service} size={34} />
         {service.popular && <span style={{ background: t.accentDim, color: t.accent, fontSize: 10, padding: "2px 8px", borderRadius: 10, fontFamily: C }}>POPULAR</span>}
       </div>
       <div style={{ color: t.accent, fontWeight: 700, fontSize: 14, marginBottom: 8, fontFamily: C }}>{service.title}</div>
@@ -311,6 +307,9 @@ function ContactSection() {
     try {
       const res = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: "New Contact - HackSecure", from_name: "HackSecure", replyto: form.email, ...form }) });
       const d = await res.json();
+      if (d.success) {
+        trackGoogleConversion({ value: 1.0, currency: "INR" });
+      }
       setStatus(d.success ? "sent" : "error");
     } catch { setStatus("error"); }
   };
@@ -326,16 +325,17 @@ function ContactSection() {
           <p style={{ color: t.textSub, lineHeight: 1.7, fontFamily: C, fontWeight: 600, marginBottom: 28 }}>Reach out confidentially — we respond quickly.</p>
           <button onClick={() => openWA("Hi HackSecure! I need cybersecurity help.")} style={{
             display: "flex", alignItems: "center", gap: 12,
-            background: "rgba(37,211,102,0.08)", border: "1px solid rgba(37,211,102,0.3)",
+            background: "#25D366", border: "1px solid #1ebe57", color: "#fff",
             borderRadius: 10, padding: "14px 18px", cursor: "pointer", marginBottom: 14, width: "100%",
+            boxShadow: "0 4px 16px rgba(37,211,102,0.35)", textAlign: "left",
           }}
-            onMouseEnter={e => e.currentTarget.style.background = "rgba(37,211,102,0.18)"}
-            onMouseLeave={e => e.currentTarget.style.background = "rgba(37,211,102,0.08)"}
+            onMouseEnter={e => e.currentTarget.style.background = "#1ebe57"}
+            onMouseLeave={e => e.currentTarget.style.background = "#25D366"}
           >
-            <span style={{ fontSize: 22 }}>💬</span>
+            <WhatsAppIcon size={24} />
             <div>
-              <div style={{ color: "#25d366", fontWeight: 700, fontSize: 13, fontFamily: C }}>Chat on WhatsApp</div>
-              <div style={{ color: t.textMuted, fontSize: 12 }}>Usually responds in minutes</div>
+              <div style={{ color: "#fff", fontWeight: 800, fontSize: 13.5, fontFamily: C }}>Chat on WhatsApp</div>
+              <div style={{ color: "rgba(255,255,255,0.9)", fontSize: 12 }}>Usually responds in minutes</div>
             </div>
           </button>
           <div style={{ background: t.accentDim, border: `1px solid ${t.border}`, borderRadius: 10, padding: 16, color: t.textSub, fontSize: 12, fontFamily: C, lineHeight: 2 }}>
@@ -400,9 +400,9 @@ function Footer({ onLoginClick }) {
             <div style={{ color: t.accent, fontSize: 11, letterSpacing: "0.14em", marginBottom: 14 }}>ACCOUNT</div>
             <button onClick={onLoginClick} style={{ display: "block", background: "none", border: "none", color: t.textMuted, fontSize: 13, cursor: "pointer", padding: "3px 0", fontFamily: C }} onMouseEnter={e => e.target.style.color = t.accent} onMouseLeave={e => e.target.style.color = t.textMuted}>→ Sign In / Sign Up</button>
             <div style={{ color: t.textMuted, fontSize: 13, padding: "3px 0" }}>📧 {ADMIN_EMAIL}</div>
-            <button onClick={() => openWA("Hi!")} style={{ marginTop: 12, padding: "8px 16px", background: "rgba(37,211,102,0.08)", border: "1px solid rgba(37,211,102,0.25)", borderRadius: 6, color: "#25d366", fontSize: 12, cursor: "pointer", fontFamily: C, fontWeight: 700 }}
-              onMouseEnter={e => e.currentTarget.style.background = "rgba(37,211,102,0.18)"} onMouseLeave={e => e.currentTarget.style.background = "rgba(37,211,102,0.08)"}
-            >💬 WhatsApp Us</button>
+            <button onClick={() => openWA("Hi!")} style={{ marginTop: 12, padding: "8px 16px", background: "#25D366", border: "1px solid #1ebe57", borderRadius: 6, color: "#fff", fontSize: 12, cursor: "pointer", fontFamily: C, fontWeight: 800, display: "inline-flex", alignItems: "center", gap: 6, boxShadow: "0 4px 12px rgba(37,211,102,0.3)" }}
+              onMouseEnter={e => e.currentTarget.style.background = "#1ebe57"} onMouseLeave={e => e.currentTarget.style.background = "#25D366"}
+            ><WhatsAppIcon size={14} /><span>WhatsApp Us</span></button>
           </div>
         </div>
         <div style={{ borderTop: `1px solid ${t.border}`, paddingTop: 22, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>

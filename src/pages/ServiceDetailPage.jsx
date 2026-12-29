@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTheme, SITE_FONT } from "../context/ThemeContext";
+import ServiceIcon from "../components/ServiceIcon";
 
 export default function ServiceDetailPage({ service, onSelectPlan, onBack }) {
   const { t, dark } = useTheme();
@@ -51,8 +52,9 @@ export default function ServiceDetailPage({ service, onSelectPlan, onBack }) {
               width: 72, height: 72, borderRadius: 16, flexShrink: 0,
               background: t.accentDim, border: `1px solid ${t.border}`,
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 36,
-            }}>{service.emoji}</div>
+            }}>
+              <ServiceIcon service={service} size={42} />
+            </div>
             <div style={{ flex: 1 }}>
               {service.popular && (
                 <div style={{

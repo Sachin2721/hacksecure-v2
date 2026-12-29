@@ -7,6 +7,7 @@ import {
 import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { ENV } from "../config";
 import { useLoginLimiter, formatRemainingTime } from "../utils/loginLimiter";
+import ServiceIcon from "../components/ServiceIcon";
 
 const ADMIN_PASSWORD = ENV.ADMIN_PASSWORD;
 const C = SITE_FONT;
@@ -98,7 +99,10 @@ function OrderRow({ order, onUpdate, t }) {
             <div style={{ color: t.textMuted, fontSize: 11 }}>{order.userEmail}</div>
           </div>
           <div style={{ padding: "0 10px", borderLeft: `1px solid ${t.border}`, borderRight: `1px solid ${t.border}` }}>
-            <div style={{ color: t.accent, fontSize: 12, fontFamily: C }}>{order.serviceEmoji} {order.service}</div>
+            <div style={{ color: t.accent, fontSize: 12, fontFamily: C, display: "flex", alignItems: "center", gap: 6 }}>
+              <ServiceIcon serviceId={order.serviceId} fallbackEmoji={order.serviceEmoji} alt={order.service} size={18} />
+              <span>{order.service}</span>
+            </div>
             <div style={{ color: t.textMuted, fontSize: 11 }}>{order.plan} · ₹{order.price?.toLocaleString()}</div>
           </div>
           <div style={{ color: t.textMuted, fontSize: 11 }}>{date}</div>
@@ -462,7 +466,7 @@ function LeadRow({ lead, onUpdate, t, dark }) {
 
 // ─── MAIN ADMIN PANEL ──────────────────────────────────────────────────────────
 export default function AdminPanel({ onBack }) {
-  const { t, dark, toggle } = useTheme();
+  const { t, dark } = useTheme();
   const limiter = useLoginLimiter("hs_login_limit_admin");
   const [authed, setAuthed] = useState(false);
   const [password, setPassword] = useState("");
@@ -581,9 +585,6 @@ export default function AdminPanel({ onBack }) {
         backgroundImage: `linear-gradient(${t.gridLine} 1px,transparent 1px),linear-gradient(90deg,${t.gridLine} 1px,transparent 1px)`,
         backgroundSize: "50px 50px",
       }}>
-        <button onClick={toggle} style={{ position: "absolute", top: 20, right: 20, background: t.bg3, border: `1px solid ${t.border}`, borderRadius: 8, padding: "7px 14px", color: t.textSub, cursor: "pointer", fontFamily: C, fontSize: 12 }}>
-          {dark ? "☀️" : "🌙"}
-        </button>
         <div style={{
           background: t.surface, border: `1px solid ${t.border}`,
           borderRadius: 18, padding: "36px 32px", width: "100%", maxWidth: 380,
@@ -686,9 +687,6 @@ export default function AdminPanel({ onBack }) {
           <span style={{ color: t.accent, fontWeight: 900, fontSize: 16, letterSpacing: "0.08em" }}>HackSecure Panel</span>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <button onClick={toggle} style={{ background: t.bg3, border: `1px solid ${t.border}`, borderRadius: 8, padding: "6px 12px", color: t.textSub, cursor: "pointer", fontFamily: C, fontSize: 12 }}>
-            {dark ? "☀️" : "🌙"}
-          </button>
           <button onClick={onBack} style={{ background: "none", border: `1px solid ${t.border}`, color: t.textMuted, cursor: "pointer", padding: "6px 14px", borderRadius: 6, fontFamily: C, fontSize: 12 }}>← Exit</button>
         </div>
       </div>

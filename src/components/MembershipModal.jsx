@@ -4,6 +4,8 @@ import { collection, addDoc, doc, onSnapshot, serverTimestamp } from "firebase/f
 import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { getPlans } from "../data/services";
 import { ENV, openWhatsAppChat } from "../config";
+import { trackGoogleConversion } from "../utils/tracking";
+import ServiceIcon from "./ServiceIcon";
 
 export default function MembershipModal({ service, user, profile, onClose }) {
   const { t, dark } = useTheme();
@@ -49,6 +51,11 @@ export default function MembershipModal({ service, user, profile, onClose }) {
       };
       const ref = await addDoc(collection(db, "orders"), order);
       setOrderId(ref.id);
+      trackGoogleConversion({
+        value: selectedPlan.price,
+        currency: "INR",
+        transactionId: ref.id,
+      });
 
       // Notify admin via WhatsApp
       const msg = `🔐 *New Order - HackSecure*\n\n*Order ID:* ${ref.id}\n*Service:* ${service.title}\n*Plan:* ${selectedPlan.name} — ₹${selectedPlan.price.toLocaleString()}\n*Client:* ${order.userName}\n*Email:* ${order.userEmail}\n*UTR:* ${txnId.trim()}\n\nPlease verify and approve in admin panel.`;
@@ -94,8 +101,9 @@ export default function MembershipModal({ service, user, profile, onClose }) {
         {step === "plans" && (
           <>
             <div style={{ color: t.accent, fontSize: 11, letterSpacing: "0.14em", marginBottom: 4 }}>SELECT PLAN</div>
-            <h2 style={{ color: t.text, fontSize: 20, marginBottom: 4, fontWeight: 900 }}>
-              {service.emoji} {service.title}
+            <h2 style={{ color: t.text, fontSize: 20, marginBottom: 4, fontWeight: 900, display: "flex", alignItems: "center", gap: 8 }}>
+              <ServiceIcon service={service} size={24} />
+              <span>{service.title}</span>
             </h2>
             <p style={{ color: t.textSub, fontSize: 13, marginBottom: 24 }}>
               All plans include a confidential report. Upgrade anytime.
@@ -135,7 +143,7 @@ export default function MembershipModal({ service, user, profile, onClose }) {
               background: t.bg3, border: `1px solid ${t.border}`,
               borderRadius: 10, padding: "12px 16px", marginBottom: 22,
             }}>
-              <span style={{ fontSize: 22 }}>{service.emoji}</span>
+              <ServiceIcon service={service} size={26} />
               <div>
                 <div style={{ color: t.text, fontSize: 14, fontWeight: 700 }}>{selectedPlan.name} — {service.title}</div>
                 

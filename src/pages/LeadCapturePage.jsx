@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { trackGoogleConversion } from "../utils/tracking";
+import ServiceIcon from "../components/ServiceIcon";
 
 const SHIELD_ICON = (
   <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
@@ -77,6 +79,7 @@ export default function LeadCapturePage({ service, onProceed, onSkip }) {
           currency: "USD"
         });
       }
+      trackGoogleConversion({ value: 1.0, currency: "INR" });
       // Mark permanently so form is never shown again on this browser
       localStorage.setItem("hs_lead_done", "1");
       // After 1.4s show the success then proceed
@@ -254,7 +257,7 @@ export default function LeadCapturePage({ service, onProceed, onSkip }) {
               border: `1px solid ${t.border}`,
               borderRadius: 30, padding: "5px 14px",
             }}>
-              <span style={{ fontSize: 16 }}>{service.emoji}</span>
+              <ServiceIcon service={service} size={20} />
               <span style={{ color: t.accent, fontSize: 12, fontWeight: 700 }}>
                 Interested in: {service.title}
               </span>

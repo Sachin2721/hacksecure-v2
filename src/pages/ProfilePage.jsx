@@ -6,6 +6,7 @@ import { useTheme, SITE_FONT } from "../context/ThemeContext";
 import { SERVICES } from "../data/services";
 import ServiceDetailPage from "./ServiceDetailPage";
 import MembershipModal from "../components/MembershipModal";
+import ServiceIcon from "../components/ServiceIcon";
 import { openWhatsAppChat } from "../config";
 
 function StatusBadge({ status, t }) {
@@ -34,8 +35,9 @@ function OrderCard({ order, t }) {
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
         <div>
-          <div style={{ color: t.text, fontWeight: 700, fontFamily: C, fontSize: 15, marginBottom: 4 }}>
-            {order.serviceEmoji} {order.service}
+          <div style={{ color: t.text, fontWeight: 700, fontFamily: C, fontSize: 15, marginBottom: 4, display: "flex", alignItems: "center", gap: 8 }}>
+            <ServiceIcon serviceId={order.serviceId} fallbackEmoji={order.serviceEmoji} alt={order.service} size={20} />
+            <span>{order.service}</span>
           </div>
           <div style={{ color: t.textSub, fontSize: 12, fontFamily: C }}>
             {order.plan} Plan · ₹{order.price?.toLocaleString()} · {order.placedAt?.toDate ? order.placedAt.toDate().toLocaleDateString("en-IN") : "—"}
@@ -74,7 +76,7 @@ function OrderCard({ order, t }) {
 
 export default function ProfilePage({ pendingService, clearPendingService, onBack }) {
   const { user, profile, logout } = useAuth();
-  const { t, dark, toggle } = useTheme();
+  const { t, dark } = useTheme();
   const C = SITE_FONT;
 
   const [tab, setTab] = useState("overview");
@@ -158,11 +160,6 @@ export default function ProfilePage({ pendingService, clearPendingService, onBac
           <span style={{ color: t.accent, fontWeight: 900, fontSize: 16, letterSpacing: "0.08em" }}>HackSecure</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={toggle} style={{
-            background: t.bg3, border: `1px solid ${t.border}`,
-            borderRadius: 8, padding: "6px 12px",
-            color: t.textSub, cursor: "pointer", fontFamily: C, fontSize: 12,
-          }}>{dark ? "☀️" : "🌙"}</button>
           <div style={{
             width: 34, height: 34, borderRadius: "50%",
             background: `linear-gradient(135deg,${t.accent},${dark ? "#007755" : "#004d3a"})`,
@@ -270,7 +267,7 @@ export default function ProfilePage({ pendingService, clearPendingService, onBac
                   onMouseLeave={e => { e.currentTarget.style.borderColor = t.border; e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "none"; }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-                    <span style={{ fontSize: 28 }}>{svc.emoji}</span>
+                    <ServiceIcon service={svc} size={32} />
                     {svc.popular && <span style={{ background: t.accentDim, color: t.accent, fontSize: 10, padding: "2px 8px", borderRadius: 10, fontFamily: C }}>POPULAR</span>}
                   </div>
                   <div style={{ color: t.accent, fontWeight: 700, fontSize: 14, marginBottom: 6 }}>{svc.title}</div>
